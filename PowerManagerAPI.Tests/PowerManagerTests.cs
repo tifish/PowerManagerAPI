@@ -19,20 +19,17 @@ namespace PowerManagement.ApiWrapper.Tests
 
         private Guid _balancedPlanGuid = new Guid("381b4222-f694-41f0-9685-ff5bb260df2e");
         private Guid _nonExistentPlanGuid1 = new Guid("59e6c766-9f90-40d9-a6bf-1637db4e1943");
-        private Guid _nonExistentPlanGuid2 = new Guid("e9daf066-2cd9-4261-82b5-82d15fde51e3");
 
         [TestMethod]
-        [ExpectedException(typeof(Win32Exception))]
         public void DuplicatePlan_Given_NonExistentSourcePlan_Throws_Win32Exception()
         {
-            PowerManager.DuplicatePlan(_nonExistentPlanGuid1);
+            Assert.ThrowsExactly<Win32Exception>(() => PowerManager.DuplicatePlan(_nonExistentPlanGuid1));
         }
 
         [TestMethod]
-        [ExpectedException(typeof(Win32Exception))]
         public void DuplicatePlan_Given_PreexistingTargetPlan_ThrowsWin32Exception()
         {
-            PowerManager.DuplicatePlan(_balancedPlanGuid, _balancedPlanGuid);
+            Assert.ThrowsExactly<Win32Exception>(() => PowerManager.DuplicatePlan(_balancedPlanGuid, _balancedPlanGuid));
         }
 
         [TestMethod]
@@ -41,7 +38,6 @@ namespace PowerManagement.ApiWrapper.Tests
             var res = PowerManager.DuplicatePlan(_balancedPlanGuid);
             try
             {
-                Assert.IsNotNull(res);
                 Assert.AreNotEqual(Guid.Empty, res);
             }
             finally
@@ -69,22 +65,19 @@ namespace PowerManagement.ApiWrapper.Tests
         {
             var res = PowerManager.GetActivePlan();
 
-            Assert.IsNotNull(res);
             Assert.AreNotEqual(Guid.Empty, res);
         }
 
         [TestMethod]
-        [ExpectedException(typeof(Win32Exception))]
         public void SetActivePlan_Given_NonExitentPlan_Throws_Win32Exception()
         {
-            PowerManager.SetActivePlan(_nonExistentPlanGuid1);
+            Assert.ThrowsExactly<Win32Exception>(() => PowerManager.SetActivePlan(_nonExistentPlanGuid1));
         }
 
         [TestMethod]
         public void SetActivePlan_Sets_ActivePlan()
         {
             var sourcePlan = PowerManager.GetActivePlan();
-            Assert.IsNotNull(sourcePlan);
             Assert.AreNotEqual(Guid.Empty, sourcePlan);
             try
             {
@@ -102,24 +95,22 @@ namespace PowerManagement.ApiWrapper.Tests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(Win32Exception))]
         public void GetPlanName_Given_NonExistentPlanId_Throws_Win32Exception()
         {
-            PowerManager.GetPlanName(_nonExistentPlanGuid1);
+            Assert.ThrowsExactly<Win32Exception>(() => PowerManager.GetPlanName(_nonExistentPlanGuid1));
         }
 
         [TestMethod]
         public void GetPlanName_Given_BalancedPlanGuid_Returns_Balanced()
         {
             var res = PowerManager.GetPlanName(_balancedPlanGuid);
-            Assert.AreEqual(res, "Balanced");
+            Assert.AreEqual("Balanced", res);
         }
 
         [TestMethod]
-        [ExpectedException(typeof(Win32Exception))]
         public void SetPlanName_Given_NonExitentPlanId_Throws_Win32Exception()
         {
-            PowerManager.SetPlanName(_nonExistentPlanGuid1, "Name");
+            Assert.ThrowsExactly<Win32Exception>(() => PowerManager.SetPlanName(_nonExistentPlanGuid1, "Name"));
         }
 
         [TestMethod]
@@ -142,10 +133,9 @@ namespace PowerManagement.ApiWrapper.Tests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(Win32Exception))]
         public void SetPlanDescription_Given_NonExitentPlanId_Throws_Win32Exception()
         {
-            PowerManager.SetPlanDescription(_nonExistentPlanGuid1, "Description");
+            Assert.ThrowsExactly<Win32Exception>(() => PowerManager.SetPlanDescription(_nonExistentPlanGuid1, "Description"));
         }
 
         [TestMethod]
@@ -168,20 +158,21 @@ namespace PowerManagement.ApiWrapper.Tests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(Win32Exception))]
         public void SetPlanSetting_Given_NonExitentPlan_Throws_Win32Exception()
         {
-            PowerManager.SetPlanSetting(_nonExistentPlanGuid1, SettingSubgroup.SYSTEM_BUTTON_SUBGROUP, Setting.LIDACTION, PowerMode.AC, 0);
+            Assert.ThrowsExactly<Win32Exception>(() =>
+                PowerManager.SetPlanSetting(_nonExistentPlanGuid1, SettingSubgroup.SYSTEM_BUTTON_SUBGROUP,
+                    Setting.LIDACTION, PowerSource.AC, 0));
         }
 
         [TestMethod]
-        [ExpectedException(typeof(Win32Exception))]
         public void SetPlanSetting_Given_ConflictingGroupAndSetting_Throws_Win32Exception()
         {
             var planId = PowerManager.DuplicatePlan(_balancedPlanGuid, _nonExistentPlanGuid1);
             try
             {
-                PowerManager.SetPlanSetting(planId, SettingSubgroup.BATTERY_SUBGROUP, Setting.LIDACTION, PowerMode.AC, 0);
+                Assert.ThrowsExactly<Win32Exception>(() =>
+                    PowerManager.SetPlanSetting(planId, SettingSubgroup.BATTERY_SUBGROUP, Setting.LIDACTION, PowerSource.AC, 0));
             }
             finally
             {
@@ -201,9 +192,9 @@ namespace PowerManagement.ApiWrapper.Tests
 
                 uint expectedValue = 0;
 
-                PowerManager.SetPlanSetting(planId, subgroup, setting, PowerMode.AC, expectedValue);
+                PowerManager.SetPlanSetting(planId, subgroup, setting, PowerSource.AC, expectedValue);
 
-                var actualValue = PowerManager.GetPlanSetting(planId, subgroup, setting, PowerMode.AC);
+                var actualValue = PowerManager.GetPlanSetting(planId, subgroup, setting, PowerSource.AC);
 
                 Assert.AreEqual(expectedValue, actualValue);
             }
@@ -214,17 +205,17 @@ namespace PowerManagement.ApiWrapper.Tests
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
         public void GetPlanSetting_Given_AcAndDc_Throws_ArgumentException()
         {
-            PowerManager.GetPlanSetting(_balancedPlanGuid, SettingSubgroup.SYSTEM_BUTTON_SUBGROUP, Setting.LIDACTION, PowerMode.AC | PowerMode.DC);
+            Assert.ThrowsExactly<ArgumentException>(() =>
+                PowerManager.GetPlanSetting(_balancedPlanGuid, SettingSubgroup.SYSTEM_BUTTON_SUBGROUP,
+                    Setting.LIDACTION, PowerSource.AC | PowerSource.DC));
         }
 
         [TestMethod]
-        [ExpectedException(typeof(Win32Exception))]
         public void DeletePlan_Given_NonExistentPlanId_Throws_Win32Exception()
         {
-            PowerManager.DeletePlan(_nonExistentPlanGuid1);
+            Assert.ThrowsExactly<Win32Exception>(() => PowerManager.DeletePlan(_nonExistentPlanGuid1));
         }
 
         [TestMethod]
@@ -241,7 +232,7 @@ namespace PowerManagement.ApiWrapper.Tests
         public void DeletePlanIfExists_Given_NonExistentPlanId_Throws_Nothing()
         {
             PowerManager.DeletePlanIfExists(_nonExistentPlanGuid1);
-            Assert.IsTrue(true); // Just checking that we didn't throw an error
+            Assert.IsFalse(PowerManager.PlanExists(_nonExistentPlanGuid1));
         }
 
         [TestMethod]
@@ -250,7 +241,7 @@ namespace PowerManagement.ApiWrapper.Tests
             var list = PowerManager.ListPlans();
 
             Assert.AreNotEqual(0, list.Count);
-            Assert.IsInstanceOfType(list[0], typeof(Guid));
+            Assert.AreNotEqual(Guid.Empty, list[0]);
         }
 
         [TestMethod]
